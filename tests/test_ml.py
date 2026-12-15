@@ -32,3 +32,8 @@ def test_scaler_fits_only_training_data():
 def test_threshold_equal_counts_as_churn():
     assert ml_utils.apply_threshold([0.5]) == [1]
 
+def test_confusion_counts():
+    y_true = [1, 1, 1, 0, 0]
+    y_pred = [0, 0, 1, 1, 0]
+
+    assert ml_utils.confusion_counts(y_true, y_pred) == (1, 1, 2, 1)
