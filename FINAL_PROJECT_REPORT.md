@@ -1,118 +1,107 @@
 # JRBA AI/ML Developer Assessment – Final Project Report
 
-## 1. Project Overview
+## 1. Project Summary
 
-This project demonstrates practical skills in data preprocessing, exploratory data analysis, machine learning model development, model evaluation, and text classification.
+This project demonstrates practical skills in data preprocessing, exploratory data analysis, machine learning, model evaluation, and Natural Language Processing (NLP). It includes customer churn analysis, churn prediction, support ticket classification, and debugging machine learning utility functions.
 
-The assessment is divided into multiple tasks. Each task focuses on solving a real-world problem using Python and Machine Learning.
+**Technologies Used:** Python, Pandas, NumPy, Scikit-learn, Matplotlib, TF-IDF, Multinomial Naive Bayes, Git, GitHub, and Pytest.
 
-### Technologies Used
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Machine Learning
-- Natural Language Processing (NLP)
+## 2. Data Cleaning and EDA
 
----
+**Objective:** Clean customer data and identify patterns related to customer churn.
 
-## 2. Task 1 – Data Cleaning and Exploratory Data Analysis
+- Loaded the dataset using Pandas.
+- Removed duplicate customer IDs and invalid records.
+- Cleaned spaces, plan names, area types, and monthly fees.
+- Converted churn labels into binary values (Yes = 1, No = 0).
+- Converted numerical columns into appropriate data types.
+- Analyzed churn rates across payment modes and support calls.
 
-### Objective
-The objective of this task is to clean the customer dataset and perform Exploratory Data Analysis (EDA) to understand customer information and churn patterns.
+**Key Results:**
+- Original rows: 621
+- Cleaned rows: 600
+- Churned customers: 158
+- Missing average speed values: 31
 
-### Data Preprocessing
-- Loaded the customer dataset using Pandas.
-- Cleaned and processed the customer data.
-- Handled duplicate and missing values.
-- Standardized the data for further analysis.
+The cleaning process prepared reliable data for further machine learning analysis.
 
-### Exploratory Data Analysis
-- Analyzed customer churn information.
-- Calculated the churn rate.
-- Examined churn patterns across different customer groups.
-- Identified missing values in the speed column.
+**EDA Chart:** ![EDA Chart](images/eda.png)
 
-### Key Results
-- Original dataset: 621 rows.
-- Cleaned dataset: 600 rows.
-- Customers who churned: 158.
-- Missing speed values: 31.
+## 3. Churn Model and Fairness
 
-### Conclusion
-Data cleaning and EDA helped identify important customer patterns and prepare reliable data for machine learning model development.
+**Objective:** Predict whether a customer will leave the service.
 
----
+Developed and evaluated multiple models, including:
+- Baseline model
+- Logistic Regression
+- Balanced Logistic Regression
+- Decision Tree
 
-## 3. Task 2 – Customer Churn Prediction
+Used accuracy, precision, recall, F1-score, confusion matrix, and cross-validation for evaluation.
 
-### Objective
-The objective of this task is to develop machine learning models to predict whether a customer will leave the service.
+**Key Results:**
+- Logistic Regression accuracy: 0.800
+- Logistic Regression F1-score: 0.500
+- Cross-validation balanced F1-score: 0.527 ± 0.055
 
-### Model Development
-- Prepared the customer dataset for machine learning.
-- Built a baseline model.
-- Trained Logistic Regression and Decision Tree models.
-- Used class balancing to handle imbalanced data.
-- Evaluated model performance using accuracy, precision, recall, and F1-score.
-- Performed cross-validation.
+Performed fairness analysis by comparing Rural and Urban customer groups. Also conducted a data leakage experiment to understand how fitting a scaler on the complete dataset can produce misleading results.
 
-### Model Evaluation
-- Compared multiple machine learning models.
-- Evaluated the models using a confusion matrix.
-- Checked class imbalance and model performance.
-- Performed a data leakage experiment to understand its impact.
+The analysis highlighted the importance of class balancing, correct data splitting, and fairness evaluation.
 
-### Fairness Analysis
-Compared churn prediction performance between Rural and Urban customer groups using recall and churn rates.
+## 4. Ticket Classifier
 
-### Key Results
-- Logistic Regression accuracy: 0.800.
-- Logistic Regression F1-score: 0.500.
-- Cross-validation balanced F1-score: 0.527 ± 0.055.
+**Objective:** Automatically classify customer support tickets into four categories.
 
-### Conclusion
-Logistic Regression performed better than the other tested models based on overall accuracy. The evaluation also showed why class imbalance, data leakage, and fairness analysis are important in machine learning.
-
----
-
-## 4. Task 3 – Customer Support Ticket Classification
-
-### Objective
-The objective of this task is to automatically classify customer support tickets into four categories using Natural Language Processing (NLP) and Machine Learning.
-
-### Categories
+Categories:
 - Billing
 - Installation
 - No Connection
 - Slow Speed
 
-### Text Preprocessing
-- Converted text into lowercase.
-- Removed special characters.
-- Removed extra spaces.
-- Used TF-IDF to convert text into numerical features.
-- Used unigram and bigram features.
+Used text cleaning, TF-IDF vectorization with unigram and bigram features, and Multinomial Naive Bayes.
 
-### Model Development
-- Used TF-IDF Vectorizer.
-- Implemented Multinomial Naive Bayes.
-- Trained the model using 75% of the dataset.
-- Tested the model using 25% of the dataset.
+The dataset was split into 75% training and 25% testing data.
 
-### Model Evaluation
-- Accuracy: 0.967.
-- Macro F1-score: 0.963.
-- Test tickets: 60.
-- Correct predictions: 58.
-- Misclassified predictions: 2.
+**Evaluation Results:**
+- Accuracy: 0.967
+- Macro F1-score: 0.963
+- Test tickets: 60
+- Correct predictions: 58
+- Misclassified predictions: 2
 
-### Human Support Routing
-Implemented a confidence threshold of 0.5. If the model confidence is below 50%, the ticket is assigned to `needs_human` for manual review.
+Implemented a confidence threshold of 0.5. Tickets below this confidence are routed to `needs_human` for manual review.
 
-### Error Analysis
-Two installation tickets were incorrectly classified because their text contained words associated with billing and connection problems. This shows that keyword-based text patterns can sometimes confuse the model.
+Error analysis identified confusion between installation, billing, and connection-related words.
 
-### Conclusion
-The model successfully classified most customer support tickets. Human support routing helps handle unclear messages and improves reliability.
+## 5. Bug Fix Summary
+
+Identified and fixed six bugs in `ml_utils.py`. Wrote tests to identify the issues and verified each correction.
+
+| # | Function | Bug and Fix |
+|---|---|---|
+| 1 | encode_labels | Normalized case and spaces using `strip()` and `lower()`. |
+| 2 | split_and_scale | Split data before fitting the scaler to prevent data leakage. |
+| 3 | apply_threshold | Used `>=` so threshold equality predicts churn. |
+| 4 | confusion_counts | Corrected false-positive and false-negative calculations. |
+| 5 | precision_recall | Added zero-denominator handling, returning 0.0. |
+| 6 | f1 | Replaced arithmetic mean with the harmonic mean formula. |
+
+The hardest bug was in split_and_scale. I identified data leakage because the scaler was fitted before splitting the dataset. I fixed it by splitting the data first and fitting the scaler only on training data. This ensures the test data does not influence model training.
+
+Created `BUGS.md` to document all six bugs, their causes, fixes, and testing methods.
+
+**Testing Results:** 15 tests passed using Pytest. GitHub Actions automatically executed the tests, and the latest workflow completed successfully.
+
+**Evidence:** ![GitHub Actions Success](images/GitHub_Actions_Success.png)
+
+## 6. Next Improvements
+
+- Improve churn prediction using advanced machine learning algorithms.
+- Collect more customer data to improve model generalization.
+- Improve ticket classification using larger datasets and advanced NLP techniques.
+- Add a user-friendly interface for predictions.
+- Monitor model performance and handle changing data patterns.
+
+## 7. AI Use Declaration
+
+I used ChatGPT as an AI assistance tool for understanding concepts, debugging code, writing test cases, and improving documentation. I reviewed the suggested solutions, executed the code, checked the outputs, and verified the implementations using Pytest. I take responsibility for the submitted work and its results.
