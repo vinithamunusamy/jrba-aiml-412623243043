@@ -28,3 +28,7 @@ def test_scaler_fits_only_training_data():
     )
 
     assert np.isclose(scaler.mean_[0], X_train.mean())
+    
+def test_threshold_equal_counts_as_churn():
+    assert ml_utils.apply_threshold([0.5]) == [1]
+
