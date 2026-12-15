@@ -1,3 +1,4 @@
+
 import pytest
 import ml_utils
 
@@ -9,3 +10,21 @@ def test_encode_labels_ignores_case_and_spaces():
 def test_encode_labels_invalid_answer():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["Maybe"])
+
+
+def test_scaler_fits_only_training_data():
+    import numpy as np
+    from sklearn.model_selection import train_test_split
+
+    X = np.array([[1], [2], [3], [4], [1000], [6], [7], [8]])
+    y = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=42, stratify=y
+    )
+
+    _, _, _, _, scaler = ml_utils.split_and_scale(
+        X, y, test_size=0.25, seed=42
+    )
+
+    assert np.isclose(scaler.mean_[0], X_train.mean())
